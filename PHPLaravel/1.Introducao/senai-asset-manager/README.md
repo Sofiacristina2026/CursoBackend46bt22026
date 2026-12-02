@@ -207,4 +207,5 @@ e dentro do diretório crie os arquivos
    *Resultado Esperado:* O Laravel bloqueia a requisição e exibe a tela de erro **419 | PAGE EXPIRED**, comprovando a proteção ativa do middleware `VerifyCsrfToken`!  
    *Restauração:* Descomente a diretiva `@csrf` e recarregue.
 
-
+Deu certo
+![alt text](image.png)

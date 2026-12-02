@@ -1,21 +1,23 @@
 <?php
+declare(strict_types=1);
 
 use App\Http\Controllers\AtivoController;
 use App\Http\Controllers\ClienteController;
 use Illuminate\Support\Facades\Route;
 
-//Rota Principal da Minha aplicação : Dashboard de Ativos Fabris
-Route::get("/", [AtivoController::class, "index"])->name("ativos.index");
+// Painel principal de ativos industriais.
+Route::get("/", [AtivoController::class, "index"])
+    ->name("ativos.index");
 
-//Rota de Infraestrutura para exibir o status  em um json
-Route::get("/status", [AtivoController::class, "status"])->name("ativos.status");
+// Rota para consultar o status do sistema.
+Route::get("/status", [AtivoController::class, "status"])
+    ->name("ativos.status");
 
-
-//Laravel possui uma técnica de criação de rotas usando o resources
-// Rota Restful com identificador numerico (GET/clientes; Get/clientes/id; POST/clientes; PUT/clientes/id; DELETE/clientes/id)
-Route::resource("clientes", ClienteController::class)->whereNumber("clientes");
-
-// Rota Customizada para a busca por setor
-Route::get("/clientes/setor/{setor?}" , [ClienteController::class, "filtrarPorSetor"])
+// Filtro de clientes por setor.
+Route::get("/clientes/setor/{setor?}", [ClienteController::class, "filtrarPorSetor"])
     ->name("clientes.setor")
     ->whereAlphaNumeric("setor");
+
+// Rotas CRUD de clientes.
+Route::resource("clientes", ClienteController::class)
+    ->whereNumber("cliente");

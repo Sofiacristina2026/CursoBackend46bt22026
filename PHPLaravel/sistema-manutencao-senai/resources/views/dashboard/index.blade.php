@@ -40,7 +40,7 @@
                     <td>{{ $ordem->titulo }}</td>
                     <td><x-badge-prioridade :nivel="$ordem->prioridade" /></td>
                     <td>{{ $ordem->tecnico }}</td>
-                    <td>{{ date('d/m/Y', strtotime($ordem->prazo_limite)) }}</td>
+                    <td>{{ $ordem->prazo_limite?->format('d/m/Y') }}</td>
                 </tr>
             @empty
                 <tr><td colspan="5" style="text-align:center; color:#94a3b8;">Nenhuma ordem registrada.</td></tr>

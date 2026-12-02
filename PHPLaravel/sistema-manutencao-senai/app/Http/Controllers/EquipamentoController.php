@@ -1,95 +1,120 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreEquipamentoRequest;
+use App\Http\Requests\UpdateEquipamentoRequest;
 use App\Models\Equipamento;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
+/**
+ * Controller responsável pelo CRUD seguro de equipamentos fabris.
+ */
 final class EquipamentoController extends Controller
 {
     /**
-     * Tela para exibir os equipamentos cadastrados
+     * Lista os equipamentos com Eager Loading (1:1) e contagem de ordens (withCount).
      */
-    public function index(): View {
+    public function index(): View
+    {
+        $equipamentos = Equipamento::with('fichaTecnica')
+            ->withCount('ordensServico')
+            ->latest()
+            ->get();
+
         return view('equipamentos.index', [
-            'equipamentos' => Equipamento::query()->latest()->get(),
-            'titulo'       => 'Parque de Máquinas e Equipamentos Industriais',
+            'equipamentos' => $equipamentos,
+            'titulo' => 'Parque de Máquinas e Equipamentos Industriais',
         ]);
     }
 
     /**
-     * tela para exibir o formulário de cadastro de equipamento
+     * Exibe o formulário de cadastro de novo equipamento.
      */
-    public function create(): View {
+    public function create(): View
+    {
         return view('equipamentos.create', [
             'titulo' => 'Cadastrar Equipamento',
         ]);
     }
 
     /**
-     * permite cadastrar um novo equipamento no BD
+     * Valida via Form Request, realiza upload seguro e grava o equipamento no banco.
      */
-    public function store(Request $request): RedirectResponse {
-        Equipamento::create($this->validar($request));
+    public function store(StoreEquipamentoRequest $request): RedirectResponse
+    {
+        $dados = $request->validated();
+
+        if ($request->hasFile('imagem')) {
+            $dados['imagem'] = $request->file('imagem')->store('equipamentos', 'public');
+        }
+
+        Equipamento::create($dados);
 
         return redirect()->route('equipamentos.index')
             ->with('mensagem_sucesso', 'Equipamento cadastrado com sucesso!');
     }
 
     /**
-     * Exibe os dados detalhados de um equipamento.
+     * Exibe os dados detalhados de um equipamento e sua ficha técnica (1:1).
      */
-    public function show(Equipamento $equipamento): View {
+    public function show(Equipamento $equipamento): View
+    {
+        $equipamento->load('fichaTecnica');
+
         return view('equipamentos.show', [
             'equipamento' => $equipamento,
-            'titulo'      => "Equipamento {$equipamento->tag}",
+            'titulo' => "Equipamento {$equipamento->tag}",
         ]);
     }
 
     /**
-     * exibir um formulário para editar
+     * Exibe o formulário de edição de equipamento.
      */
-    public function edit(Equipamento $equipamento): View {
+    public function edit(Equipamento $equipamento): View
+    {
         return view('equipamentos.edit', [
             'equipamento' => $equipamento,
-            'titulo'      => 'Editar Equipamento',
+            'titulo' => 'Editar Equipamento',
         ]);
     }
 
     /**
-     * Valida e atualiza os dados do equipamento no banco de dados.
+     * Valida via Form Request, substitui a imagem se enviada e atualiza o equipamento.
      */
-    public function update(Request $request, Equipamento $equipamento): RedirectResponse {
-        $equipamento->update($this->validar($request, $equipamento->id));
+    public function update(UpdateEquipamentoRequest $request, Equipamento $equipamento): RedirectResponse
+    {
+        $dados = $request->validated();
+
+        if ($request->hasFile('imagem')) {
+            if ($equipamento->imagem) {
+                Storage::disk('public')->delete($equipamento->imagem);
+            }
+            $dados['imagem'] = $request->file('imagem')->store('equipamentos', 'public');
+        }
+
+        $equipamento->update($dados);
 
         return redirect()->route('equipamentos.index')
             ->with('mensagem_sucesso', 'Equipamento atualizado com sucesso!');
     }
 
     /**
-     * Remove um equipamento da base de dados
+     * Remove um equipamento e sua foto armazenada no disco público.
      */
-     public function destroy(Equipamento $equipamento): RedirectResponse {
+    public function destroy(Equipamento $equipamento): RedirectResponse
+    {
+        if ($equipamento->imagem) {
+            Storage::disk('public')->delete($equipamento->imagem);
+        }
+
         $equipamento->delete();
 
         return redirect()->route('equipamentos.index')
             ->with('mensagem_sucesso', 'Equipamento removido com sucesso!');
-    }
-
-
-    //função para validar dados antes de qualquer coisa(cadastrar/atualizar e deletar)
-    private function validar(Request $request, ?int $id = null): array {
-        $regraTag = 'required|string|max:255|unique:equipamentos,tag' . ($id ? ",{$id}" : '');
-
-        return $request->validate([
-            'tag'         => $regraTag,
-            'nome'        => 'required|string|max:255',
-            'setor'       => 'required|string|max:255',
-            'criticidade' => 'required|in:BAIXA,MEDIA,ALTA,CRITICA',
-            'status'      => 'required|in:OPERANDO,MANUTENCAO,PARADO',
-        ]);
     }
 }

@@ -1,7 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreOrdemServicoRequest;
+use App\Http\Requests\UpdateOrdemServicoRequest;
 use App\Models\Equipamento;
 use App\Models\OrdemServico;
 use Illuminate\Contracts\View\View;
@@ -9,41 +13,49 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
-class OrdemServicoController extends Controller
+/**
+ * Controller responsável pela gestão de ordens de serviço sem problema N+1.
+ */
+final class OrdemServicoController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Lista as ordens com Eager Loading aninhado, withCount e Local Scope recentes().
      */
-    public function index(Request $request): View {
+    public function index(Request $request): View
+    {
         $filtroStatus = (string) $request->query('status', '');
-        $consulta = OrdemServico::query()->with('equipamento');
+        $consulta = OrdemServico::with(['equipamento.fichaTecnica', 'pecas'])
+            ->withCount('pecas')
+            ->recentes();
 
         if ($filtroStatus !== '') {
             $consulta->where('status', strtoupper($filtroStatus));
         }
 
         return view('ordens.index', [
-            'ordens'      => $consulta->latest()->get(),
+            'ordens' => $consulta->get(),
             'filtroAtivo' => $filtroStatus,
-            'titulo'      => 'Gestão de Ordens de Serviço',
+            'titulo' => 'Gestão de Ordens de Serviço',
         ]);
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Exibe o formulário de abertura de chamado de manutenção.
      */
-    public function create(): View {
+    public function create(): View
+    {
         return view('ordens.create', [
             'equipamentos' => Equipamento::orderBy('nome')->get(),
-            'titulo'       => 'Abertura de Chamado de Manutenção',
+            'titulo' => 'Abertura de Chamado de Manutenção',
         ]);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Valida via Form Request e registra uma nova ordem de serviço.
      */
-    public function store(Request $request): RedirectResponse {
-        $dados = $this->validar($request);
+    public function store(StoreOrdemServicoRequest $request): RedirectResponse
+    {
+        $dados = $request->validated();
         $dados['codigo'] = 'OS-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(4));
         $dados['data_abertura'] = now()->toDateString();
         $dados['status'] = 'ABERTA';
@@ -55,59 +67,50 @@ class OrdemServicoController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Exibe a ficha da O.S. carregando sob demanda equipamento (1:1) e peças (N:N).
      */
-    public function show(OrdemServico $ordem): View {
-        $ordem->load('equipamento');
+    public function show(OrdemServico $ordem): View
+    {
+        $ordem->load(['equipamento.fichaTecnica', 'pecas']);
 
         return view('ordens.show', [
-            'ordem'       => $ordem,
+            'ordem' => $ordem,
             'equipamento' => $ordem->equipamento,
-            'titulo'      => "Ficha da Ordem {$ordem->codigo}",
+            'titulo' => "Ficha da Ordem {$ordem->codigo}",
         ]);
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Exibe o formulário de edição de uma ordem de serviço existente.
      */
-    public function edit(OrdemServico $ordem): View {
+    public function edit(OrdemServico $ordem): View
+    {
         return view('ordens.edit', [
-            'ordem'        => $ordem,
+            'ordem' => $ordem,
             'equipamentos' => Equipamento::orderBy('nome')->get(),
-            'titulo'       => "Editar Ordem {$ordem->codigo}",
+            'titulo' => "Editar Ordem {$ordem->codigo}",
         ]);
     }
 
     /**
-     * Update the specified resource in storage.
+     * Valida via Form Request e atualiza os dados da ordem de serviço.
      */
-    public function update(Request $request, OrdemServico $ordem): RedirectResponse {
-        $ordem->update($this->validar($request, true));
+    public function update(UpdateOrdemServicoRequest $request, OrdemServico $ordem): RedirectResponse
+    {
+        $ordem->update($request->validated());
 
         return redirect()->route('ordens.show', $ordem)
             ->with('mensagem_sucesso', 'Ordem de serviço atualizada com sucesso!');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove uma ordem de serviço da base de dados.
      */
-    public function destroy(OrdemServico $ordem): RedirectResponse {
+    public function destroy(OrdemServico $ordem): RedirectResponse
+    {
         $ordem->delete();
 
         return redirect()->route('ordens.index')
             ->with('mensagem_sucesso', 'Ordem de serviço removida com sucesso!');
-    }
-
-    //validar dados da ordem de serviço (antes de cadastrar e atualizar)
-    private function validar(Request $request, bool $atualizacao = false): array {
-        return $request->validate([
-            'titulo'         => 'required|string|min:5|max:255',
-            'equipamento_id' => 'required|exists:equipamentos,id',
-            'tipo'           => 'required|in:PREVENTIVA,CORRETIVA,PREDITIVA',
-            'prioridade'     => 'required|in:BAIXA,MEDIA,ALTA,CRITICA',
-            'tecnico'        => 'required|string|max:255',
-            'prazo_limite'   => 'required|date',
-            'status'         => $atualizacao ? 'required|in:ABERTA,EM_ANDAMENTO,CONCLUIDA' : 'sometimes|in:ABERTA,EM_ANDAMENTO,CONCLUIDA',
-        ]);
     }
 }

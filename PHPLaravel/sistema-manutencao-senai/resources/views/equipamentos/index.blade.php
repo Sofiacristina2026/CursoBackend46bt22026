@@ -16,31 +16,49 @@
         <thead>
             <tr>
                 <th>Item</th>
+                <th>Foto</th>
                 <th>TAG</th>
-                <th>Equipamento</th>
+                <th>Equipamento & Ficha Técnica (1:1)</th>
                 <th>Setor Fabril</th>
                 <th>Criticidade</th>
                 <th>Status Operacional</th>
+                <th>O.S. (withCount)</th>
                 <th style="text-align: right;">Ações</th>
             </tr>
         </thead>
         <tbody>
-            {{-- Uso avançado de @forelse com a variável mágica $loop --}}
+            {{-- Uso de @forelse com Eager Loading da relação 1:1 e contagem via withCount() --}}
             @forelse($equipamentos as $maq)
-                <tr style="background: {{ $loop->even ? '#1e293b' : '#0f172a' }};">
+                <tr class="{{ $loop->even ? 'linha-par' : 'linha-impar' }}">
                     <td>
                         {{ $loop->iteration }}
                         @if($loop->first)
                             <span style="font-size:0.7rem; color:#38bdf8;">[Top 1]</span>
                         @endif
                     </td>
+                    <td>
+                        @if($maq->imagem)
+                            <img src="{{ asset('storage/' . $maq->imagem) }}" alt="Foto {{ $maq->tag }}" class="img-miniatura">
+                        @else
+                            <span style="color: #64748b; font-size: 0.78rem;">Sem foto</span>
+                        @endif
+                    </td>
                     <td><code>{{ $maq->tag }}</code></td>
-                    <td><strong>{{ $maq->nome }}</strong></td>
+                    <td>
+                        <strong>{{ $maq->nome }}</strong>
+                        @if($maq->fichaTecnica)
+                            <div style="font-size: 0.78rem; color: #94a3b8;">
+                                {{ $maq->fichaTecnica->fabricante }} {{ $maq->fichaTecnica->modelo }} • {{ $maq->fichaTecnica->potencia_kw }} kW
+                            </div>
+                        @endif
+                    </td>
                     <td>{{ $maq->setor }}</td>
                     <td><x-badge-prioridade :nivel="$maq->criticidade" /></td>
                     <td><x-badge-status :status="$maq->status" /></td>
+                    <td>{{ $maq->ordens_servico_count }} O.S.</td>
                     <td style="text-align: right; white-space: nowrap;">
                         <a href="{{ route('equipamentos.edit', $maq) }}" class="btn" style="padding: 4px 8px; font-size: 0.75rem;">Editar</a>
+                        {{-- Exclusão segura via Method Spoofing (@method('DELETE')) e proteção @csrf --}}
                         <form action="{{ route('equipamentos.destroy', $maq) }}" method="POST" style="display: inline;">
                             @csrf
                             @method('DELETE')
@@ -50,7 +68,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" style="text-align: center; padding: 25px; color: #94a3b8;">
+                    <td colspan="9" style="text-align: center; padding: 25px; color: #94a3b8;">
                         Nenhum equipamento cadastrado no momento.
                     </td>
                 </tr>

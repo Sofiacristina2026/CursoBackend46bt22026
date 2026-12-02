@@ -16,6 +16,11 @@
         table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.88rem; }
         th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
         th { color: #94a3b8; font-weight: 600; background: #0f172a; }
+        .linha-par { background: #1e293b; }
+        .linha-impar { background: #0f172a; }
+        .alerta-erros { background: #7f1d1d; border: 1px solid #dc2626; color: #fecaca; padding: 12px 16px; border-radius: 6px; margin-bottom: 18px; font-size: 0.85rem; }
+        .erro-campo { color: #f87171; font-size: 0.78rem; margin: 5px 0 0; }
+        .img-miniatura { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #475569; }
         .btn { display: inline-block; background: #0284c7; color: white; padding: 8px 14px; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 0.85rem; border: none; cursor: pointer; }
         .btn:hover { background: #0369a1; }
         .btn-success { background: #059669; }
@@ -47,7 +52,7 @@
     </main>
 
     <footer>
-        SENAI-SP — Habilitação Técnica em Desenvolvimento de Sistemas | Módulo 3: Framework Laravel 11 & Blade Templates
+        SENAI-SP — Habilitação Técnica em Desenvolvimento de Sistemas | Módulo 3: Laravel (Eloquent, Form Requests & API RESTful)
     </footer>
 
     @stack('scripts')

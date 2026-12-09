@@ -4,6 +4,8 @@
 ### Para as fotos:
 Nós usamos o aplicativo pexels que é um site gratuito para utilização de imagens `https://www.pexels.com/pt-br/` e o Pinterest também, Nós realisamos uma pequena pastinha vou deixar o link aqui para conferir `https://pin.it/5IPepuRN4`
 
+Outro site muito legal que achamos foi o `https://prismic.io/blog/css-animation-examples`
+
 ## 1. Cenário
 
 A **Lente Viva Estúdio** é um estúdio fotográfico que atende ensaios corporativos,

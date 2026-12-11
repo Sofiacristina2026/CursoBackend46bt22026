@@ -6,6 +6,7 @@ Nós usamos o aplicativo pexels que é um site gratuito para utilização de ima
 
 Outro site muito legal que achamos foi o `https://prismic.io/blog/css-animation-examples`
 
+
 ## 1. Cenário
 
 A **Lente Viva Estúdio** é um estúdio fotográfico que atende ensaios corporativos,
@@ -227,3 +228,6 @@ no Postman ou Insomnia. A coleção contém:
 - Middleware `auth` nas rotas web e `auth:sanctum` na API;
 - Validação centralizada em Form Requests com mensagens em pt-BR;
 - `.env` fora do versionamento (existe apenas o `.env.example`).
+
+### Em relação á parte do FrontEnd do nosso projeto.
+Com o objetivo de tornar o acesso ao nosso website mais intuitivo e contextualizado, criamos um perfil institucional no Instagram, onde o link da página foi disponibilizado na biografia da marca.

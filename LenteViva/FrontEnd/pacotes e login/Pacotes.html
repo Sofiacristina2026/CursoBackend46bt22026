@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Seus Dados | Lente Viva</title>
+
+    <link rel="stylesheet" href="login.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="cabecalho">
+        <a href="index.html" class="logo">Lente <span>Viva</span></a>
+
+        <nav>
+            <a href="index.html">Início</a>
+            <a href="sobre.html">Sobre</a>
+            <a href="contatos.html">Contato</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="formulario" id="telaDados">
+
+            <div class="fechar" onclick="window.location.href='index.html'">
+                &times;
+            </div>
+
+            <div class="icone-camera">📷</div>
+
+            <h1>Seus dados</h1>
+
+            <p class="subtitulo">
+                Antes de escolher seu pacote, queremos conhecer você!
+            </p>
+
+            <form id="formularioCliente">
+
+                <div class="campo">
+                    <label for="nome">Nome completo</label>
+                    <input
+                        type="text"
+                        id="nome"
+                        placeholder="Digite seu nome completo"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="seuemail@exemplo.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="telefone">Telefone</label>
+                    <input
+                        type="tel"
+                        id="telefone"
+                        placeholder="(00) 00000-0000"
+                        maxlength="15"
+                        autocomplete="tel"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="botao">
+                    Continuar
+                </button>
+
+            </form>
+
+            <p class="rodape">
+                Seus momentos especiais começam aqui.
+            </p>
+
+        </section>
+
+
+        <!-- TELA DE BOAS-VINDAS -->
+
+        <section class="formulario boas-vindas escondido" id="telaBoasVindas">
+
+            <div class="icone-camera">♡</div>
+
+            <p class="pequeno-titulo">LENTE VIVA FOTOGRAFIA</p>
+
+            <h1>Seja muito bem-vindo(a)!</h1>
+
+            <h2 id="nomeCliente"></h2>
+
+            <p class="mensagem">
+                É um prazer ter você aqui!
+                Estamos muito felizes em fazer parte dos seus momentos especiais.
+
+                Agora, vamos encontrar o ensaio perfeito para você!
+            </p>
+
+            <button class="botao" onclick="irParaPacotes()">
+                Começar a escolher meu pacote
+            </button>
+
+            <p class="rodape">
+                Lente Viva — eternizando momentos.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script src="login.js"></script>
+
+</body>
+</html>

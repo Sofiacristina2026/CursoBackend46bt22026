@@ -1,59 +1,130 @@
-# Projeto SENAI Lente Viva  02/12
-## Integrantes: Yasmin e Sofia Cristina 
+# Lente Viva Estúdio
 
-### Para as fotos:
-Nós usamos o aplicativo pexels que é um site gratuito para utilização de imagens `https://www.pexels.com/pt-br/` e o Pinterest também, Nós realisamos uma pequena pastinha vou deixar o link aqui para conferir `https://pin.it/5IPepuRN4`
+Aplicação Laravel 13 com Blade, Eloquent, PostgreSQL e API autenticada com Sanctum. O projeto inteiro está na raiz. As páginas públicas, o catálogo e o painel usam views Blade. Os estilos ficam nas views em `resources/views/styles`.
 
-Outro site muito legal que achamos foi o `https://prismic.io/blog/css-animation-examples`
+## Requisitos
 
-### Em relação á parte do FrontEnd do nosso projeto.
-Com o objetivo de tornar o acesso ao nosso website mais intuitivo e contextualizado, criamos um perfil institucional no Instagram, onde o link da página foi disponibilizado na biografia da marca.
+- PHP 8.3 ou superior
+- Composer
+- PostgreSQL 16 ou superior
+- Node.js e npm (somente se o projeto passar a utilizar dependências de frontend)
 
-## 1. Cenário
+## Como instalar e rodar o projeto
 
-A **Lente Viva Estúdio** é um estúdio fotográfico que atende ensaios corporativos,
-gestante, book, casamento, aniversário e newborn. O sistema gerencia os três
-pilares do negócio:
+### 1. Instale as dependências do PHP
 
-1. **Clientes** (entidade principal) — cadastro com dados de contato, CPF, data de
-   nascimento, tipo de ensaio preferido e observações.
-2. **Produtos e Serviços** — catálogo com itens do tipo `produto` (com estoque) e
-   `servico` (com duração), categoria, preço e status ativo/inativo.
-3. **Agendamentos** — reserva de cenário/sala/fotógrafo por data e horário, com
-   itens do catálogo, cálculo automático do valor total e controle de status.
+Na raiz do projeto, execute:
 
-Identidade visual: **preto e branco com detalhes em vermelho** (`public/css/app.css`),
-nome **Lente Viva**, com exibição clara do valor do pacote (itens somados e desconto
-subtraído) em todas as telas de agendamento.
+```bash
+composer install
+```
 
-## 2. Regras de negócio
+Esse comando instala as dependências do Laravel e gera a pasta `vendor`.
 
-| # | Regra |
-|---|-------|
-| 1 | E-mail e CPF são **únicos** (validação de unicidade nos Form Requests). |
-| 2 | Telefone é mascarado automaticamente (`(11) 98765-4321`) antes da validação. |
-| 3 | `servico` exige **duração em minutos**; `produto` exige **estoque** — validação cruzada por tipo. |
-| 4 | Preço é decimal **positivo** (`gt:0`), exibido em formato `R$`. |
-| 5 | **Não é permitido agendar em data retroativa** (hoje ou futura). |
-| 6 | **Bloqueio de conflito de horário por recurso**: se o intervalo `[início, fim)` de um novo agendamento sobrepor o de outro agendamento ativo do mesmo recurso na mesma data, a criação/edição é recusada com mensagem indicando o agendamento conflitante. |
-| 7 | O **horário final é calculado automaticamente** pela soma das durações dos itens serviço do agendamento. |
-| 8 | **Valor total = soma dos itens (quantidade × preço unitário) − desconto**, recalculado no servidor a cada gravação (nunca confia no valor enviado pelo cliente). |
-| 9 | O **preço unitário é congelado** na tabela pivô `agendamento_produto` no momento do agendamento. |
-| 10 | Status: `pendente` → `confirmado` → `concluido`, podendo ir para `cancelado`. |
-| 11 | **Cancelamento não exclui o registro**: apenas altera o status para `cancelado` (histórico preservado). |
-| 12 | Cliente com agendamentos **não pode ser excluído** (verificação antes do delete). |
-| 13 | Estoque é descontado/bloqueado na validação dos itens (produto sem estoque suficiente é recusado). |
-| 14 | Itens duplicados no mesmo agendamento são recusados. |
+### 2. Instale as dependências do frontend
 
+Quando existir um arquivo `package.json` na raiz, execute:
 
-## . Segurança
+```bash
+npm install
+```
 
-- Senhas armazenadas **hasheadas** (Hash::make / bcrypt);
-- CSRF em todos os formulários Blade (`@csrf`);
-- XSS evitado com escape padrão do Blade (`{{ }}`);
-- SQL Injection evitado via Eloquent/Query Builder (parâmetros vinculados);
-- Middleware `auth` nas rotas web e `auth:sanctum` na API;
-- Validação centralizada em Form Requests com mensagens em pt-BR;
-- `.env` fora do versionamento (existe apenas o `.env.example`).
+Atualmente, este projeto não possui `package.json` nem um pipeline de frontend separado. Por isso, o `npm install` não é necessário para executar a versão atual; as páginas utilizam Blade e os estilos definidos no próprio projeto.
 
+Se futuramente forem adicionadas dependências JavaScript, depois do `npm install` use:
 
+```bash
+npm run dev
+```
+
+Para gerar os arquivos otimizados para produção, use `npm run build`.
+
+### 3. Configure as variáveis de ambiente
+
+Copie o arquivo de exemplo:
+
+```bash
+cp .env.example .env
+```
+
+No Windows PowerShell, o equivalente é:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edite o `.env` e configure pelo menos:
+
+```dotenv
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=lente_viva
+DB_USERNAME=postgres
+DB_PASSWORD=sua_senha
+ADMIN_EMAIL=admin@exemplo.com
+ADMIN_PASSWORD=uma_senha_segura
+```
+
+Antes de continuar, crie o banco de dados `lente_viva` no PostgreSQL e confirme que o serviço do PostgreSQL está em execução.
+
+### 4. Gere a chave da aplicação
+
+```bash
+php artisan key:generate
+```
+
+### 5. Execute as migrações e os seeders
+
+Para criar as tabelas e popular os dados iniciais:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+> Atenção: `migrate:fresh` apaga e recria todas as tabelas do banco configurado. Use esse comando apenas em desenvolvimento ou quando puder perder os dados existentes.
+
+O administrador inicial só será criado se `ADMIN_EMAIL` e `ADMIN_PASSWORD` estiverem preenchidos no `.env`.
+
+### 6. Inicie o servidor
+
+```bash
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Acesse [http://127.0.0.1:8000](http://127.0.0.1:8000).
+
+Também é possível iniciar o servidor usando o script do Composer:
+
+```bash
+composer run dev
+```
+
+## Acessos principais
+
+- Página inicial: `http://127.0.0.1:8000`
+- Login: `http://127.0.0.1:8000/login`
+- Painel da equipe: `http://127.0.0.1:8000/painel`
+- Login da API: `POST /api/login`
+
+A primeira tela solicita a criação de uma conta. Clientes podem acessar o site após o cadastro e retornar pelo login. Para a API, envie o token Sanctum no cabeçalho `Authorization: Bearer TOKEN`.
+
+## Testes
+
+Execute a suíte de testes com:
+
+```bash
+php artisan test
+```
+
+Os testes usam SQLite em memória conforme o `phpunit.xml`; a extensão `pdo_sqlite` precisa estar habilitada no PHP.
+
+## Módulos
+
+- Clientes: cadastro com CPF opcional, busca, paginação e validação por Form Request.
+- Catálogo: ensaios, locação, álbuns e fotos extras, com preços, estoque, filtros e ordenação.
+- Carrinho: seleção de itens, quantidades, total calculado no servidor e solicitação de sessão por cliente autenticado.
+- Agenda: horários exclusivos por recurso, bloqueio de datas passadas, itens opcionais, valor total e status.
+- Administração: usuários com perfis administrador e equipe, gerenciamento de usuários e histórico de entradas.
+- Desenvolvedoras: página com fichas no estilo da referência `image.png`; para inserir fotos e contatos, edite `config/desenvolvedoras.php` e coloque as imagens em `public/fotos`.
+- API: endpoints de clientes, produtos e agendamentos protegidos por token Sanctum.
